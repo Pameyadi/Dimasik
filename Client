@@ -1,0 +1,29 @@
+Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+$f=New-Object Windows.Forms.Form;$f.WindowState='Maximized';$f.FormBorderStyle='None';$f.TopMost=$true;$f.BackColor=[Drawing.Color]::FromArgb(18,18,18);$f.KeyPreview=$true
+$l1=New-Object Windows.Forms.Label;$l1.Text=-join([char[]](1050,1056,1048,1058,1048,1063,1045,1057,1050,1040,1071,32,1054,1064,1048,1041,1050,1040));$l1.ForeColor=[Drawing.Color]::FromArgb(255,70,70);$l1.Font=New-Object Drawing.Font("Segoe UI",36,'Bold');$l1.AutoSize=$true;$f.Controls.Add($l1)
+$l2=New-Object Windows.Forms.Label;$l2.Text=-join([char[]](1042,1072,1096,1072,32,1089,1080,1089,1090,1077,1084,1072,32,1079,1072,1073,1083,1086,1082,1080,1088,1086,1074,1072,1085,1072,46,10,1042,1089,1077,32,1092,1072,1081,1083,1099,32,1079,1072,1096,1080,1092,1088,1086,1074,1072,1085,1099,46,10,1042,1074,1077,1076,1080,1090,1077,32,1087,1072,1088,1086,1083,1100,58));$l2.ForeColor=[Drawing.Color]::LightGray;$l2.Font=New-Object Drawing.Font("Segoe UI",18);$l2.AutoSize=$true;$f.Controls.Add($l2)
+$t=New-Object Windows.Forms.TextBox;$t.Font=New-Object Drawing.Font("Segoe UI",20);$t.BackColor=[Drawing.Color]::FromArgb(30,30,30);$t.ForeColor=[Drawing.Color]::Red;$t.TextAlign='Center';$t.PasswordChar='*';$t.Width=400;$f.Controls.Add($t)
+$b=New-Object Windows.Forms.Button;$b.Text=-join([char[]](1056,1072,1079,1073,1083,1086,1082,1080,1088,1086,1074,1072,1090,1100));$b.Font=New-Object Drawing.Font("Segoe UI",16,'Bold');$b.BackColor=[Drawing.Color]::DarkRed;$b.ForeColor='White';$b.Width=400;$b.Height=50;$b.FlatStyle='Flat';$b.FlatAppearance.BorderSize=0;$f.Controls.Add($b)
+$script:canClose=$false
+
+$f.Add_Shown({$cx=$f.ClientSize.Width/2;$cy=$f.ClientSize.Height/2;$l1.Left=$cx-($l1.Width/2);$l1.Top=$cy-220;$l2.Left=$cx-($l2.Width/2);$l2.Top=$cy-100;$t.Left=$cx-200;$t.Top=$cy+30;$b.Left=$cx-200;$b.Top=$cy+100;$f.Activate();$t.Focus()})
+$f.Add_MouseDown({$t.Focus()})
+
+$b.Add_Click({
+    $h=0;foreach($c in $t.Text.ToCharArray()){$h = (($h -shl 5) - $h + [int]$c)}
+    if($h -eq 1511523){$script:canClose=$true;$f.Close()}
+    else{[Windows.Forms.MessageBox]::Show((-join([char[]](1053,1077,1074,1077,1088,1085,1099,1081,32,1087,1072,1088,1086,1083,1100,33))));$t.Clear();$t.Focus()}
+})
+
+$t.Add_KeyDown({param($s,$e)if($e.KeyCode -eq 'Enter'){$b.PerformClick()}})
+
+$f.Add_KeyDown({
+    param($s,$e)
+    if($e.KeyCode -eq 'F11'){$e.SuppressKeyPress=$true;[Windows.Forms.MessageBox]::Show((-join([char[]](70,49,49,32,1079,1072,1073,1083,1086,1082,1080,1088,1086,1074,1072,1085,1086,33))))}
+    if($e.Control -and $e.Shift -and $e.KeyCode -eq 'Escape'){$e.SuppressKeyPress=$true;[Windows.Forms.MessageBox]::Show((-join([char[]](1044,1080,1089,1087,1077,1090,1095,1077,1088,32,1079,1072,1076,1072,1095,32,1079,1072,1073,1083,1086,1082,1080,1088,1086,1074,1072,1085,33))))}
+    if($e.KeyCode -eq 'Escape' -or ($e.Alt -and $e.KeyCode -eq 'F4')){$e.SuppressKeyPress=$true;[Windows.Forms.MessageBox]::Show((-join([char[]](1047,1072,1082,1088,1099,1090,1080,1077,32,1079,1072,1073,1083,1086,1082,1080,1088,1086,1074,1072,1085,1086,33))))}
+})
+
+$f.Add_FormClosing({param($s,$e)if(-not $script:canClose){$e.Cancel=$true}})
+
+[Windows.Forms.Application]::Run($f)
